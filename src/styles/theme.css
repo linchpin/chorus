@@ -1,0 +1,69 @@
+/*
+ * Chorus theme. Import it once, after Tailwind, in the app's main stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @import "@linchpinagency/chorus/theme.css";
+ *
+ * Every token is namespaced `chorus-` so importing it never changes a class the app
+ * already uses: `bg-chorus-ink` is new, `bg-primary` is untouched. Values come from
+ * linchpin/api's DESIGN.md ("The Modernist Grid") and the my.linchpin.com portal.
+ */
+
+/* Tailwind only generates the classes it finds. This file ships beside the compiled
+ * components, so pointing @source at its own folder is what makes their classes exist. */
+@source "./";
+
+@theme {
+	/* Ink and grounds */
+	--color-chorus-ink: #031e1e; /* Linchpin Black: all text on light grounds */
+	--color-chorus-black: #000000; /* True Black: the primary button */
+	--color-chorus-surface: #ffffff; /* panels, cards, fields, dialogs */
+	--color-chorus-ground: #f5f6f9; /* the page behind the panel, and the sidebar */
+	--color-chorus-muted: #444b57; /* secondary text and table heads, 8.79:1 on white */
+	--color-chorus-line: #dadee3; /* every hairline on white */
+	--color-chorus-field-line: #8e949a; /* field and checkbox borders, 3.06:1 */
+	--color-chorus-hover: #e1e6f1; /* menu row hover */
+	--color-chorus-row-hover: #fafafa; /* table row hover */
+	--color-chorus-focus: #3fc1d0; /* Linchpin Blue: the focus ring, never text */
+
+	/* Buttons */
+	--color-chorus-dark-hover: #2f3838;
+	--color-chorus-dark-pressed: #59686a;
+	--color-chorus-danger: #920000;
+	--color-chorus-danger-hover: #7a0000;
+	--color-chorus-danger-pressed: #5c0000;
+	--color-chorus-disabled: #afc2cc;
+	--color-chorus-disabled-ink: #84969b;
+
+	/* Status dots. Each is ringed in ink: up and attention are too light to hold an
+	 * edge on white alone. */
+	--color-chorus-up: #4ade80;
+	--color-chorus-down: #f87171;
+	--color-chorus-attention: #ffd60a;
+	--color-chorus-running: #3fc1d0;
+	--color-chorus-idle: #8e949a;
+
+	--radius-chorus-sm: 4px; /* checkboxes */
+	--radius-chorus-md: 8px; /* menu rows */
+	--radius-chorus-lg: 16px; /* panels, cards, tables, dialogs */
+
+	/* Mozaic is not shipped with Chorus: it is a licensed face, so each app self-hosts the
+	 * files and declares "Mozaic-GEO-Variable" with font-weight 100 900. Without it the
+	 * system stack takes over. */
+	--font-chorus:
+		"Mozaic-GEO-Variable", "Mozaic VAR GEO", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+		Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* The property's own color. An app sets these from defineBrand() through brandStyle(),
+ * on the shell or on :root. The default is my.linchpin.com's: Night Harbor into
+ * Narragansett Navy. */
+:root {
+	--chorus-brand-deep: #0a123e;
+	--chorus-brand-deep-end: #1b4475;
+}
+
+@theme inline {
+	--color-chorus-brand-deep: var(--chorus-brand-deep);
+	--color-chorus-brand-deep-end: var(--chorus-brand-deep-end);
+}

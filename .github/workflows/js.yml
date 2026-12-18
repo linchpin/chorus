@@ -1,0 +1,63 @@
+name: JavaScript
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    name: JavaScript checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >-
+      !startsWith(github.head_ref || github.ref_name, 'release-please--')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          HUSKY: 0
+
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: npx tsc --noEmit
+
+      - name: Lint and format
+        if: ${{ !cancelled() }}
+        run: npm run lint
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: npm test
+
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+      # Apps consume dist/, so prove what would be published is complete and
+      # importable, not only that the build command exited zero.
+      - name: Verify the published surface
+        if: ${{ !cancelled() }}
+        run: npm run verify:package
+
+      - name: Pack
+        if: ${{ !cancelled() }}
+        run: npm pack --dry-run
