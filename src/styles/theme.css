@@ -24,7 +24,9 @@
 	--color-chorus-field-line: #8e949a; /* field and checkbox borders, 3.06:1 */
 	--color-chorus-hover: #e1e6f1; /* menu row hover */
 	--color-chorus-row-hover: #fafafa; /* table row hover */
+	--color-chorus-scrim: rgb(10 18 62 / 0.6); /* Night Harbor, behind a dialog or the phone menu */
 	--color-chorus-focus: #3fc1d0; /* Linchpin Blue: the focus ring, never text */
+	--color-chorus-blue: #3fc1d0; /* Linchpin Blue as itself: the logo's ring */
 
 	/* Buttons */
 	--color-chorus-dark-hover: #2f3838;

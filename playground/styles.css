@@ -1,0 +1,9 @@
+/* The playground compiles Chorus from source, so it also points Tailwind at src/. An app
+ * importing the published theme gets the same from dist/ through the theme's own @source. */
+@import "tailwindcss";
+@import "../src/styles/theme.css";
+@source "../src";
+
+body {
+	margin: 0;
+}
