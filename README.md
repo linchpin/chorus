@@ -4,9 +4,9 @@ Linchpin's shared React admin library: one shell, one table, every property in i
 
 Every non-WordPress admin Linchpin builds (the api admin, status.linchpin.com's admin, QA) renders in the same shell and lists its records in the same table. Each property keeps one voice of its own, its header color, and they all sing the same song. Chorus is to these React apps what [`@linchpinagency/ui`](https://github.com/linchpin/ui) is to WordPress plugin screens.
 
-It is built on [shadcn/ui](https://ui.shadcn.com) conventions, Radix primitives, Tailwind CSS v4 and (soon) TanStack Table.
+It is built on [shadcn/ui](https://ui.shadcn.com) conventions, Radix primitives, Tailwind CSS v4 and TanStack Table v9.
 
-> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader`, `Button` and `Status`. The data table follows (ClickUp LINCHPIN-6605).
+> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader`, the data table with its grid view and stat tiles, `Button`, `Checkbox`, `PillSelect` and `Status`.
 
 ## Install
 
@@ -157,6 +157,81 @@ The top of every page: the page's one `<h1>`, a sentence on what the page is for
 ### LinchpinLogo
 
 The logo, drawn from the same brand-file geometry as linchpin/ui. `variant` is `full` (the lockup) or `mark`; `tone` is `primary`, `on-dark`, `white` or `black`. There is deliberately no way to recolor it.
+
+## Lists
+
+### DataTable
+
+The table every Chorus list renders through, ported from linchpin/api's admin. Sorting, search, facets and paging happen over the rows the page fetched, so they are instant and cost no requests. What the API was asked for is the page's business; what the reader then narrows and rearranges is the table's.
+
+```tsx
+import { chorusColumns, DataTable, Status } from "@linchpinagency/chorus";
+
+const column = chorusColumns<Run>();
+const columns = column.columns([
+	column.accessor("projectName", { header: "Project" }),
+	column.accessor("status", {
+		header: "Status",
+		cell: ({ row }) => <Status tone={toneOf(row.original)}>{row.original.status}</Status>,
+	}),
+	column.accessor("queuedAt", {
+		header: "Started",
+		meta: { sortLabels: { desc: "Newest first", asc: "Oldest first" } },
+	}),
+	column.accessor("durationMs", { header: "Duration", meta: { align: "right" } }),
+]);
+
+<DataTable
+	label="Runs"
+	data={runs}
+	columns={columns}
+	initialSorting={[{ id: "queuedAt", desc: true }]}
+	searchText={(run) => `${run.projectName} ${run.ref}`}
+	searchPlaceholder="Search runs…"
+	facets={[
+		{ columnId: "status", label: "Status" },
+		{ columnId: "projectName", label: "Project", allLabel: "All projects", variant: "select" },
+	]}
+	renderCard={(run) => <RunCard run={run} />}
+	exportName="runs"
+/>;
+```
+
+- **Columns** are TanStack's. `chorusColumns<Row>()` types them to Chorus's features. A sortable column with a text header gets a sort button with `aria-sort`; number columns sort largest first on the first click. `meta.label` names a column in menus and the CSV, `meta.align: "right"` lines up numbers, `meta.sortLabels` words the grid's sort menu, and `meta.className` styles its cells.
+- **Search** matches every word of the query against `searchText(row)`, so a second word narrows. `fuzzySearch` also matches letters in order.
+- **Facets** filter one column to the values the reader picks, with counts. Pills suit a handful of values: a click shows that value alone, and shift-click combines. `variant: "select"` suits many. `options` fixes their order and wording, and `presets` offer several values at once. `initialFilters` sets where the facets start, and the Reset button returns there.
+- **Grid view.** Give `renderCard` and the toolbar offers Table and Grid. The grid keeps the search, facets and paging, and sorts from its own menu. `view`, `defaultView` and `onViewChange` control which shows, and `cardMinWidth` (default `18rem`) sets the narrowest card.
+- **Also:** a Columns menu (`initialColumnVisibility` hides columns at first), a CSV of the filtered and sorted rows (`exportName`), paging with the range in words ("26 to 50 of 212"), drill-downs (`renderExpanded`, `autoExpand`), bulk actions (`selectable`, `renderBulkActions`, only ever given rows that are showing), and the page's own controls in `toolbar`.
+
+### StatTile and StatTiles
+
+The figures above a list. A count is usually a question ("which two failed?"), so a tile with `onClick` filters the list beneath it, and one with `href` goes to the page that answers it. A tile with neither is a plain fact.
+
+To let a tile filter the table, the page owns the facets' selection through `filters` and `onFiltersChange`. The tile and the pills then stay in step:
+
+```tsx
+const [filters, setFilters] = useState<DataTableFilters>({});
+const failedOnly = filters.status?.length === 1 && filters.status[0] === "Failed";
+
+<StatTiles>
+	<StatTile
+		label="Failed"
+		tone="failure"
+		value={2}
+		detail="Show the failed runs"
+		pressed={failedOnly}
+		onClick={() => setFilters(failedOnly ? {} : { status: ["Failed"] })}
+	/>
+	<StatTile label="Pass rate" value="87%" detail="20 of 23 finished runs" />
+</StatTiles>
+<DataTable filters={filters} onFiltersChange={setFilters} /* … */ />;
+```
+
+`StatTiles` wraps to two across on a phone. `loading` swaps the figure for a placeholder until it arrives.
+
+### Checkbox and PillSelect
+
+`Checkbox` is 16px with a 4px radius, so it never reads as a radio button, and it fills with ink when checked. `PillSelect` is a 32px pill for one choice from a short list, such as a filter, a sort or a page size. The pill names the choice, and counts belong in the open list (`hint`).
 
 ## Components
 
