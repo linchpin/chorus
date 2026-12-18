@@ -18,14 +18,19 @@ if (!readFileSync("dist/theme.css", "utf8").includes('@source "./"')) {
 
 const api = await import(new URL("../dist/index.js", import.meta.url));
 const exportsExpected = [
+	"AdminShell",
 	"Button",
+	"DEFAULT_BRAND",
+	"LinchpinLogo",
+	"PageHeader",
 	"Status",
+	"WorkspaceButton",
+	"brandStyle",
 	"buttonVariants",
 	"cn",
-	"defineBrand",
-	"brandStyle",
-	"DEFAULT_BRAND",
 	"contrastRatio",
+	"defineBrand",
+	"useSidebar",
 ];
 const absent = exportsExpected.filter((name) => !(name in api));
 if (absent.length) {

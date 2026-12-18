@@ -6,7 +6,7 @@ Every non-WordPress admin Linchpin builds (the api admin, status.linchpin.com's 
 
 It is built on [shadcn/ui](https://ui.shadcn.com) conventions, Radix primitives, Tailwind CSS v4 and (soon) TanStack Table.
 
-> **Status:** early. This release carries the foundation: the theme, the brand contract, `Button` and `Status`. The shell and the data table follow (ClickUp LINCHPIN-6604 and LINCHPIN-6605).
+> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader`, `Button` and `Status`. The data table follows (ClickUp LINCHPIN-6605).
 
 ## Install
 
@@ -56,6 +56,107 @@ export const BRAND = defineBrand({ deep: "#14164A", deepEnd: "#2E2F8A" });
 ```
 
 `defineBrand` refuses a color that is not a six-digit hex value, and a stop too light to carry white text at 4.5:1, with the measured ratio in the message. Give only `deep` for a flat header. `DEFAULT_BRAND` is my.linchpin.com's: Night Harbor (`#0A123E`) into Narragansett Navy (`#1B4475`).
+
+## The shell
+
+`AdminShell` is the frame every admin renders in, after my.linchpin.com:
+
+- a 64px header in the property's own color, with the Linchpin logo, the app's name, a version pill and an account pill that opens a menu
+- a sidebar of grouped links that folds to an icon rail
+- the page on a white panel over a gray ground, with a footer beneath
+
+```tsx
+import { Link as RouterLink, useLocation } from "react-router";
+import { ListChecks, LogOut, Settings } from "lucide-react";
+import {
+	AdminShell,
+	Button,
+	defineBrand,
+	type LinkComponent,
+	PageHeader,
+	WorkspaceButton,
+} from "@linchpinagency/chorus";
+
+const BRAND = defineBrand({ deep: "#14164A", deepEnd: "#2E2F8A" });
+
+// Chorus doesn't know the app's router, so every link it draws goes through this.
+const Link: LinkComponent = ({ href, ...props }) => <RouterLink to={href} {...props} />;
+
+export function Layout({ children }: { children: React.ReactNode }) {
+	const { pathname } = useLocation();
+	return (
+		<AdminShell
+			appName="QA"
+			version="0.1.68"
+			brand={BRAND}
+			linkComponent={Link}
+			currentPath={pathname}
+			navigation={[
+				{ label: "Testing", items: [{ label: "Runs", href: "/runs", icon: ListChecks }] },
+			]}
+			sidebarHeader={<WorkspaceButton name="Demo Workspace" detail="Acme Inc." />}
+			user={{ name: "Aaron Ware" }}
+			accountMenu={[
+				{ label: "Workspace settings", href: "/settings", icon: Settings },
+				{ type: "separator" },
+				{ label: "Sign out", icon: LogOut, onSelect: signOut },
+			]}
+			footerNote="Signed in through Cloudflare Access"
+		>
+			{children}
+		</AdminShell>
+	);
+}
+```
+
+| Prop                        | What it does                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appName`                   | The property's name beside the logo. Also names the sidebar's remembered state.                                                                                     |
+| `version`                   | Shown in the header's pill and in the footer.                                                                                                                       |
+| `brand`                     | The header color, from `defineBrand()`. Defaults to my.linchpin.com's.                                                                                              |
+| `homeHref`                  | Where the logo goes. Defaults to `/`.                                                                                                                               |
+| `navigation`                | Groups of `{ label, href, icon?, current?, end? }`. A group's `label` shows in uppercase above it.                                                                  |
+| `currentPath`               | Marks the menu item for the page being shown: an item matches its own path and the paths under it. `end` makes it match exactly, and `current` overrides the match. |
+| `sidebarHeader`             | The sidebar's top row, beside the collapse button. Usually a `WorkspaceButton`.                                                                                     |
+| `user`, `accountMenu`       | The account pill (name, initials or `avatarUrl`) and its menu: links (`href`), actions (`onSelect`) and `{ type: "separator" }`.                                    |
+| `footerLinks`, `footerNote` | The footer's links (default: Linchpin and Platform status) and a closing note.                                                                                      |
+| `linkComponent`             | The app's link. Defaults to a plain `<a>`.                                                                                                                          |
+| `collapsedStorageKey`       | Where the folded state is remembered. Defaults to one key per `appName`.                                                                                            |
+
+How it behaves:
+
+- **Folding.** The collapse button sits in the sidebar's own top row, never in the header. Folded, the rail keeps icons and the selected row, and a tooltip names each link. The choice is remembered per app, and Cmd+B or Ctrl+B toggles it, except while someone is typing.
+- **Phones.** Below 1024px the sidebar leaves the page and opens as a sheet from the header's menu button. Following a link closes it.
+- **The selected row** takes the brand's deep color, as on my.linchpin.com. Rows are rounded rectangles, the one place in Chorus that is not a pill.
+- **Accessibility.** There's a skip link to the page, a `main` landmark, and a labelled `nav` whose groups are lists named by their headings. The current link carries `aria-current="page"`. Folded links keep their names for screen readers.
+
+### WorkspaceButton and useSidebar
+
+`WorkspaceButton` shows which workspace the screens below belong to: a badge, the name and a second line. Folded, it keeps only the badge. It renders a plain button, so it can be a menu's trigger:
+
+```tsx
+<DropdownMenu.Trigger asChild>
+	<WorkspaceButton name="Demo Workspace" detail="Acme Inc." />
+</DropdownMenu.Trigger>;
+```
+
+`useSidebar()` gives anything inside the shell `{ collapsed, toggleCollapsed, inSheet }`, for a sidebar header of the app's own that should show less when the rail is folded.
+
+### PageHeader
+
+The top of every page: the page's one `<h1>`, a sentence on what the page is for, and its actions on the right. The header owns the verbs, so the page body never opens with a toolbar of its own.
+
+```tsx
+<PageHeader
+	title="Runs"
+	description="Every run in Demo Workspace from the last 7 days, newest first."
+	actions={<Button>Run tests</Button>}
+/>;
+```
+
+### LinchpinLogo
+
+The logo, drawn from the same brand-file geometry as linchpin/ui. `variant` is `full` (the lockup) or `mark`; `tone` is `primary`, `on-dark`, `white` or `black`. There is deliberately no way to recolor it.
 
 ## Components
 
