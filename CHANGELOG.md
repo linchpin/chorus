@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/linchpin/chorus/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+
+### Features ✨
+
+* **LINCHPIN-6604:** Add the admin shell, page header and Linchpin logo ([f5146d7](https://github.com/linchpin/chorus/commit/f5146d70a81ed10996e5d68e7408c3709e6deb3b))
+* **LINCHPIN-6604:** Add the admin shell, page header and Linchpin logo ([baf4a86](https://github.com/linchpin/chorus/commit/baf4a86f41dc2d7db8e9fbcb8f4db03d7d2d73f2))
+
 ## 1.0.0 (2026-12-18)
 
 
