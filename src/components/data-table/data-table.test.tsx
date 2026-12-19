@@ -61,6 +61,25 @@ function projects() {
 		.map((row) => within(row).getAllByRole("cell")[0]?.textContent);
 }
 
+/** A page that keeps the table's search text itself, as one holding it in the URL would. */
+function SearchOwner({ seen }: { seen: string[] }) {
+	const [search, setSearch] = useState("shop");
+	return (
+		<DataTable
+			label="Runs"
+			data={RUNS}
+			columns={COLUMNS}
+			searchText={(run) => run.project}
+			searchPlaceholder="Search runs"
+			search={search}
+			onSearchChange={(next) => {
+				seen.push(next);
+				setSearch(next);
+			}}
+		/>
+	);
+}
+
 describe("DataTable", () => {
 	it("shows every row with uppercase, sortable column heads", () => {
 		renderTable();
@@ -196,6 +215,24 @@ describe("DataTable", () => {
 		// The list shrank below page 3, so the table shows the last page there is.
 		rerender(<DataTable label="Runs" data={many(40)} columns={COLUMNS} />);
 		expect(screen.getByText("26 to 40 of 40")).toBeTruthy();
+	});
+
+	it("lets the page own the search text, to keep it in the URL", async () => {
+		const user = userEvent.setup();
+		const seen: string[] = [];
+		render(<SearchOwner seen={seen} />);
+		const box = screen.getByRole("searchbox", { name: "Search runs" });
+		expect((box as HTMLInputElement).value).toBe("shop");
+		expect(projects()).toEqual(["Shop"]);
+
+		await user.clear(box);
+		await user.type(box, "docs");
+		expect(projects()).toEqual(["Docs"]);
+		expect(seen.at(-1)).toBe("docs");
+
+		await user.click(screen.getByRole("button", { name: "Clear filters" }));
+		expect(seen.at(-1)).toBe("");
+		expect(projects()).toHaveLength(RUNS.length);
 	});
 
 	it("goes back to the first page for a new search", async () => {

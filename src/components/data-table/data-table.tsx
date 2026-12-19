@@ -63,6 +63,9 @@ export interface DataTableProps<TData extends RowData> {
 	/** Also match a query's letters in order, so "lnchpn" finds "linchpin.com". */
 	fuzzySearch?: boolean;
 	searchPlaceholder?: string;
+	/** The search box's text, when the page owns it: to keep it in the URL, say. */
+	search?: string;
+	onSearchChange?: (search: string) => void;
 	/** Faceted columns, in toolbar order. */
 	facets?: DataTableFacet[];
 	/** Where the facets start, and where Reset returns them. */
@@ -178,6 +181,8 @@ export function DataTable<TData extends RowData>({
 	searchText,
 	fuzzySearch = false,
 	searchPlaceholder = "Search…",
+	search,
+	onSearchChange,
 	facets = [],
 	initialFilters,
 	filters,
@@ -206,7 +211,17 @@ export function DataTable<TData extends RowData>({
 	label,
 }: DataTableProps<TData>) {
 	const [sorting, setSorting] = useState<SortingState>(initialSorting);
-	const [globalFilter, setGlobalFilter] = useState("");
+	// The page can own the search text, as it can the facets.
+	const [ownSearch, setOwnSearch] = useState("");
+	const globalFilter = search ?? ownSearch;
+	const setGlobalFilter = useCallback(
+		(updater: Updater<string>) => {
+			const next = resolve(updater, globalFilter);
+			if (search !== undefined) onSearchChange?.(next);
+			else setOwnSearch(next);
+		},
+		[globalFilter, search, onSearchChange],
+	);
 	const [startingFilters] = useState<ColumnFiltersState>(() => toState(initialFilters ?? {}));
 	const [ownFilters, setOwnFilters] = useState<ColumnFiltersState>(startingFilters);
 	const [columnVisibility, setColumnVisibility] =
