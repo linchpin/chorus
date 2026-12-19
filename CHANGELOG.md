@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/linchpin/chorus/compare/v1.1.0...v1.2.0) (2026-12-18)
+
+
+### Features ✨
+
+* **LINCHPIN-6605:** Add the data table, grid view and stat tiles ([35993d7](https://github.com/linchpin/chorus/commit/35993d7b9f4b24a40fc1829e9d74ab8d7f7b2ff9))
+* **LINCHPIN-6605:** Add the data table, grid view and stat tiles ([64616fa](https://github.com/linchpin/chorus/commit/64616fa259a0d0ad2bb78491b2d913cddea1e984))
+
 ## [1.1.0](https://github.com/linchpin/chorus/compare/v1.0.0...v1.1.0) (2026-12-18)
 
 
