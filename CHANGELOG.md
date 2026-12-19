@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/linchpin/chorus/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Bug Fixes 🐛
+
+* **LINCHPIN-6606:** Keep the reader's page when the table's rows refresh ([ef72283](https://github.com/linchpin/chorus/commit/ef722834bc93d518fba07854c8667fcc1593f721))
+* **LINCHPIN-6606:** Keep the reader's page when the table's rows refresh ([25726af](https://github.com/linchpin/chorus/commit/25726affbd5b3f52efa402ff13bcef448c2398c5))
+
 ## [1.2.0](https://github.com/linchpin/chorus/compare/v1.1.0...v1.2.0) (2026-12-18)
 
 
