@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/linchpin/chorus/compare/v1.2.1...v1.3.0) (2026-12-19)
+
+
+### Features ✨
+
+* **LINCHPIN-6607:** Let the page own the data table's search text ([47947b4](https://github.com/linchpin/chorus/commit/47947b4789f05a77f4823118cb693b774a6077bd))
+* **LINCHPIN-6607:** Let the page own the data table's search text ([a224ad0](https://github.com/linchpin/chorus/commit/a224ad0c8c5f92a0dc82464fb0ce417e47788662))
+
+
+### Documentation 📚
+
+* **LINCHPIN-6607:** Document the data table's page-owned search ([cd84477](https://github.com/linchpin/chorus/commit/cd84477ca295e8e5cef499712647e252a3f30bfa))
+
 ## [1.2.1](https://github.com/linchpin/chorus/compare/v1.2.0...v1.2.1) (2026-12-19)
 
 
