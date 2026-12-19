@@ -292,10 +292,23 @@ export function DataTable<TData extends RowData>({
 			return words.every((word) => (fuzzySearch ? fuzzyIncludes(text, word) : text.includes(word)));
 		},
 		getRowCanExpand: () => expandable,
-		// The data changes when the page's own filters do; page 3 of a list with one page shows nothing.
-		autoResetPageIndex: true,
+		// The page is reset below, by what the reader asked for, not by every new `data`: a
+		// list that refreshes itself every few seconds must not throw the reader back to page 1.
+		autoResetPageIndex: false,
 		autoResetExpanded: false,
 	});
+
+	// A new search, sort or filter is a different list, so it starts on its first page.
+	const listKey = JSON.stringify([sorting, globalFilter, columnFilters]);
+	const [pagedListKey, setPagedListKey] = useState(listKey);
+	if (pagedListKey !== listKey) {
+		setPagedListKey(listKey);
+		if (pagination.pageIndex !== 0) setPagination({ ...pagination, pageIndex: 0 });
+	}
+	// Fewer rows than before (the page's own filters, or a refresh): stay on the last page
+	// that still exists rather than showing an empty one.
+	const lastPage = Math.max(0, table.getPageCount() - 1);
+	if (pagination.pageIndex > lastPage) setPagination({ ...pagination, pageIndex: lastPage });
 
 	const rows = table.getRowModel().rows;
 	const filteredCount = table.getPrePaginatedRowModel().rows.length;

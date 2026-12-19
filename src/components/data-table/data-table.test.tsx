@@ -176,6 +176,43 @@ describe("DataTable", () => {
 		expect(screen.getByText("30 rows")).toBeTruthy();
 	});
 
+	it("keeps the reader's page when the rows refresh, and steps back when they shrink", async () => {
+		const user = userEvent.setup();
+		const many = (count: number) =>
+			Array.from({ length: count }, (_, index) => ({
+				...RUNS[0],
+				id: `run-${index}`,
+				project: `Project ${String(index + 1).padStart(2, "0")}`,
+			})) as Run[];
+		const { rerender } = renderTable({ data: many(60) });
+		await user.click(screen.getByRole("button", { name: "Next page" }));
+		await user.click(screen.getByRole("button", { name: "Next page" }));
+		expect(screen.getByText("51 to 60 of 60")).toBeTruthy();
+
+		// A refetch hands the table new objects with the same rows.
+		rerender(<DataTable label="Runs" data={many(60)} columns={COLUMNS} />);
+		expect(screen.getByText("51 to 60 of 60")).toBeTruthy();
+
+		// The list shrank below page 3, so the table shows the last page there is.
+		rerender(<DataTable label="Runs" data={many(40)} columns={COLUMNS} />);
+		expect(screen.getByText("26 to 40 of 40")).toBeTruthy();
+	});
+
+	it("goes back to the first page for a new search", async () => {
+		const user = userEvent.setup();
+		const many = Array.from({ length: 30 }, (_, index) => ({
+			...RUNS[0],
+			id: `run-${index}`,
+			project: `Project ${String(index + 1).padStart(2, "0")}`,
+		})) as Run[];
+		renderTable({ data: many });
+		await user.click(screen.getByRole("button", { name: "Next page" }));
+		expect(screen.getByText("26 to 30 of 30")).toBeTruthy();
+
+		await user.type(screen.getByRole("searchbox", { name: "Search runs" }), "project");
+		expect(screen.getByText("1 to 25 of 30")).toBeTruthy();
+	});
+
 	it("hides a column from the Columns menu", async () => {
 		const user = userEvent.setup();
 		renderTable();
