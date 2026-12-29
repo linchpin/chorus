@@ -114,7 +114,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 | `appName`                   | The property's name beside the logo. Also names the sidebar's remembered state.                                                                                     |
 | `version`                   | Shown in the header's pill and in the footer.                                                                                                                       |
 | `brand`                     | The header color, from `defineBrand()`. Defaults to my.linchpin.com's.                                                                                              |
-| `logo`                      | The property's own logo, in place of Linchpin's. Draw it for a dark ground, about 24px tall.                                                                        |
+| `logo`                      | The property's own logo, after Linchpin's, which always leads. Draw it for a dark ground, about 24px tall.                                                          |
 | `environment`               | Which copy this is, such as "Staging", as a yellow pill in the header. Leave it out in production.                                                                  |
 | `homeHref`                  | Where the logo goes. Defaults to `/`.                                                                                                                               |
 | `navigation`                | Groups of `{ label, href, icon?, current?, end? }`. A group's `label` shows in uppercase above it.                                                                  |
@@ -224,6 +224,7 @@ const columns = column.columns([
 
 - **Rows that open something:** `onRowClick`. Links and buttons in the row still act on their own, and the row needs one of them for the keyboard.
 - **Short tables inside a page:** `hideColumnsMenu` drops the Columns menu, and a table with no controls has no toolbar.
+- **Lists the server pages:** `paged={false}` shows every row it's given, so a "Load older" button is the only paging.
 
 ### StatTile and StatTiles
 

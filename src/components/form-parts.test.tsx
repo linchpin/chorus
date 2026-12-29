@@ -180,7 +180,7 @@ describe("page parts", () => {
 		expect(onValueChange).toHaveBeenCalledWith("client");
 	});
 
-	it("shows a property's own logo, its environment and a back link through the app's router", () => {
+	it("shows a property's own logo after Linchpin's, its environment and a back link through the app's router", () => {
 		render(
 			<AdminShell
 				appName="Identity"
@@ -193,7 +193,10 @@ describe("page parts", () => {
 			</AdminShell>,
 		);
 		expect(screen.getByTestId("own-logo")).toBeTruthy();
-		expect(document.querySelector("[data-slot=linchpin-logo]")).toBeNull();
+		// Linchpin's logo still leads.
+		const linchpin = document.querySelector("[data-slot=linchpin-logo]") as Element;
+		const own = screen.getByTestId("own-logo");
+		expect(linchpin.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		expect(screen.getByText("Staging")).toBeTruthy();
 		expect(screen.getByRole("link", { name: "Clients" }).getAttribute("data-router")).toBe("yes");
 	});
@@ -222,5 +225,24 @@ describe("DataTable in a page", () => {
 		expect(onRowClick).not.toHaveBeenCalled();
 		await userEvent.click(screen.getByText("Demo"));
 		expect(onRowClick).toHaveBeenCalledWith({ id: "1", name: "Demo" });
+	});
+
+	it("shows every row, with no paging of its own, when the server does the paging", () => {
+		const data = Array.from({ length: 60 }, (_, i) => ({ id: String(i), name: `Row ${i}` }));
+		const { rerender } = render(
+			<DataTable label="Sites" data={data} columns={columns} paged={false} />,
+		);
+		expect(screen.getByText("Row 59")).toBeTruthy();
+		expect(screen.getByText("60 rows")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: "Next page" })).toBeNull();
+		rerender(
+			<DataTable
+				label="Sites"
+				data={[...data, { id: "60", name: "Row 60" }]}
+				columns={columns}
+				paged={false}
+			/>,
+		);
+		expect(screen.getByText("Row 60")).toBeTruthy();
 	});
 });

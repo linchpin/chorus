@@ -62,8 +62,9 @@ export interface AdminShellProps {
 	/** The property's header color, from `defineBrand()`. Defaults to my.linchpin.com's. */
 	brand?: Brand;
 	/**
-	 * The property's own logo, in place of Linchpin's. Draw it for a dark ground, about 24px
-	 * tall and hidden from assistive tech: the link around it already names the app.
+	 * The property's own logo, after Linchpin's and before the name. Linchpin's always leads.
+	 * Draw it for a dark ground, about 24px tall and hidden from assistive tech: the link
+	 * around it already names the app.
 	 */
 	logo?: ReactNode;
 	/** Which copy this is, such as "Staging". Leave it out in production. */

@@ -108,6 +108,8 @@ export interface DataTableProps<TData extends RowData> {
 	/** The CSV file's name stem. Omit it to hide the CSV button. */
 	exportName?: string;
 	pageSize?: number;
+	/** False shows every row, for a list whose server does the paging ("Load older"). */
+	paged?: boolean;
 	/** The first fetch is in flight. */
 	loading?: boolean;
 	/** A refetch is in flight: the rows dim and stop taking clicks until it lands. */
@@ -214,6 +216,7 @@ export function DataTable<TData extends RowData>({
 	onClearFilters,
 	exportName,
 	pageSize = 25,
+	paged = true,
 	loading = false,
 	busy = false,
 	emptyMessage = "Nothing here yet.",
@@ -237,7 +240,10 @@ export function DataTable<TData extends RowData>({
 	const [columnVisibility, setColumnVisibility] =
 		useState<ColumnVisibilityState>(initialColumnVisibility);
 	const [expanded, setExpanded] = useState<ExpandedState>({});
-	const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
+	const [pagination, setPagination] = useState<PaginationState>({
+		pageIndex: 0,
+		pageSize: paged ? pageSize : Number.MAX_SAFE_INTEGER,
+	});
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 	const [ownView, setOwnView] = useState<DataTableView>(defaultView);
 
@@ -561,7 +567,8 @@ export function DataTable<TData extends RowData>({
 				<div
 					aria-busy={busy || undefined}
 					className={cn(
-						"overflow-x-auto rounded-chorus-lg border border-chorus-line bg-chorus-surface transition-opacity",
+						// `relative` keeps visually hidden text in the cells inside the scroll area.
+						"relative overflow-x-auto rounded-chorus-lg border border-chorus-line bg-chorus-surface transition-opacity",
 						busy && "pointer-events-none opacity-50",
 					)}
 				>
@@ -753,7 +760,7 @@ export function DataTable<TData extends RowData>({
 							: `${formatCount(filteredCount)} ${view === "grid" ? (filteredCount === 1 ? "card" : "cards") : filteredCount === 1 ? "row" : "rows"}`}
 						{filteredCount !== data.length ? `, filtered from ${formatCount(data.length)}` : ""}
 					</span>
-					{filteredCount > (pageSizes[0] ?? 0) ? (
+					{paged && filteredCount > (pageSizes[0] ?? 0) ? (
 						<div className="flex items-center gap-2">
 							<label className="flex items-center gap-1.5">
 								{pageLabel}
