@@ -41,6 +41,7 @@ import { cn } from "../../lib/cn";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { PillSelect } from "../pill-select";
+import { Segmented } from "../segmented";
 import { downloadCsv, toCsv } from "./csv";
 import { type DataTableFacet, FacetPills, FacetSelect, formatCount, labelOf } from "./facets";
 import { type ChorusColumnDef, chorusFeatures } from "./features";
@@ -75,6 +76,13 @@ export interface DataTableProps<TData extends RowData> {
 	onFiltersChange?: (filters: DataTableFilters) => void;
 	/** Columns hidden at first, by id. The reader can show them from the Columns menu. */
 	initialColumnVisibility?: ColumnVisibilityState;
+	/** Hide the Columns menu, for a short table inside a page. */
+	hideColumnsMenu?: boolean;
+	/**
+	 * What clicking a row does, such as opening its page. Links, buttons and fields inside a row
+	 * still act on their own. Give the row a real link or button too, for the keyboard.
+	 */
+	onRowClick?: (row: TData) => void;
 	/** A drill-down under a row, opened by clicking the row. */
 	renderExpanded?: (row: TData) => ReactNode;
 	/** Opens a row on the reader's behalf when it is the only row this matches, once. */
@@ -188,6 +196,8 @@ export function DataTable<TData extends RowData>({
 	filters,
 	onFiltersChange,
 	initialColumnVisibility = {},
+	hideColumnsMenu = false,
+	onRowClick,
 	renderExpanded,
 	autoExpand,
 	rowClassName,
@@ -376,6 +386,18 @@ export function DataTable<TData extends RowData>({
 		});
 	const sortValue = sorting[0] ? `${sorting[0].id}:${sorting[0].desc ? "desc" : "asc"}` : "none";
 
+	const rowClickable = expandable || Boolean(onRowClick);
+	const showColumnsMenu = hideable.length > 0 && !hideColumnsMenu;
+	const showToolbar = Boolean(
+		searchText ||
+			selectFacets.length ||
+			toolbar ||
+			anyFilter ||
+			gridAvailable ||
+			showColumnsMenu ||
+			exportName,
+	);
+
 	const pageLabel = view === "grid" ? "Cards" : "Rows";
 
 	return (
@@ -383,119 +405,108 @@ export function DataTable<TData extends RowData>({
 			data-slot="data-table"
 			className="flex w-full min-w-0 flex-col gap-3 font-chorus text-chorus-ink"
 		>
-			<div className="flex flex-wrap items-center gap-2">
-				{searchText ? (
-					<label className="relative flex min-w-48 flex-1 items-center sm:max-w-xs">
-						<span className="sr-only">{searchPlaceholder.replace(/…$/, "")}</span>
-						<Search
-							aria-hidden="true"
-							className="pointer-events-none absolute left-3 size-3.5 text-chorus-muted"
-						/>
-						<input
-							type="search"
-							value={globalFilter}
-							onChange={(event) => setGlobalFilter(event.target.value)}
-							placeholder={searchPlaceholder}
-							className="h-8 w-full rounded-full border border-chorus-field-line bg-chorus-surface pr-3 pl-8 text-sm text-chorus-ink placeholder:text-chorus-muted hover:border-chorus-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chorus-focus"
-						/>
-					</label>
-				) : null}
-				{selectFacets.map(({ facet, column }) => (
-					<FacetSelect key={facet.columnId} column={column} facet={facet} />
-				))}
-				{toolbar}
-				{anyFilter ? (
-					<Button variant="plain" size="sm" className={TOOLBAR_BUTTON} onClick={clearFilters}>
-						<X aria-hidden="true" />
-						{startingFilters.length ? "Reset filters" : "Clear filters"}
-					</Button>
-				) : null}
-				<div className="ml-auto flex flex-wrap items-center gap-2">
-					{gridAvailable ? (
-						<fieldset className="m-0 inline-flex gap-0.5 rounded-full border border-chorus-field-line p-0.5">
-							<legend className="sr-only">View</legend>
-							{(["table", "grid"] as const).map((option) => {
-								const Icon = option === "table" ? Rows3 : LayoutGrid;
-								const active = view === option;
-								return (
-									<button
-										key={option}
-										type="button"
-										aria-pressed={active}
-										onClick={() => setView(option)}
-										className={cn(
-											"inline-flex h-[26px] items-center gap-1.5 rounded-full px-3 text-[13px] font-bold uppercase tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chorus-focus",
-											active ? "bg-chorus-ink text-white" : "text-chorus-ink hover:bg-chorus-hover",
-										)}
-									>
-										<Icon aria-hidden="true" className="size-3.5" />
-										{option === "table" ? "Table" : "Grid"}
-									</button>
-								);
-							})}
-						</fieldset>
+			{showToolbar ? (
+				<div className="flex flex-wrap items-center gap-2">
+					{searchText ? (
+						<label className="relative flex min-w-48 flex-1 items-center sm:max-w-xs">
+							<span className="sr-only">{searchPlaceholder.replace(/…$/, "")}</span>
+							<Search
+								aria-hidden="true"
+								className="pointer-events-none absolute left-3 size-3.5 text-chorus-muted"
+							/>
+							<input
+								type="search"
+								value={globalFilter}
+								onChange={(event) => setGlobalFilter(event.target.value)}
+								placeholder={searchPlaceholder}
+								className="h-8 w-full rounded-full border border-chorus-field-line bg-chorus-surface pr-3 pl-8 text-sm text-chorus-ink placeholder:text-chorus-muted hover:border-chorus-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chorus-focus"
+							/>
+						</label>
 					) : null}
-					{view === "grid" && sortOptions.length ? (
-						<PillSelect
-							label="Sort cards"
-							value={sortValue}
-							onValueChange={(value) => {
-								if (value === "none") return setSorting([]);
-								const [id, direction] = value.split(":");
-								setSorting([{ id: id ?? "", desc: direction === "desc" }]);
-							}}
-							options={[{ value: "none", label: "Default order" }, ...sortOptions]}
-						/>
-					) : null}
-					{view === "table" && hideable.length ? (
-						<DropdownMenu.Root>
-							<DropdownMenu.Trigger asChild>
-								<Button variant="ghost" size="sm" className={TOOLBAR_BUTTON}>
-									<Columns3 aria-hidden="true" />
-									Columns
-								</Button>
-							</DropdownMenu.Trigger>
-							<DropdownMenu.Portal>
-								<DropdownMenu.Content
-									align="end"
-									sideOffset={6}
-									className="z-50 min-w-48 rounded-chorus-lg border border-chorus-line bg-chorus-surface p-1.5 font-chorus text-sm text-chorus-ink"
-								>
-									<DropdownMenu.Label className="px-3 py-1.5 text-xs font-bold uppercase tracking-[0.04em] text-chorus-muted">
-										Show columns
-									</DropdownMenu.Label>
-									{hideable.map((column) => (
-										<DropdownMenu.CheckboxItem
-											key={column.id}
-											checked={column.getIsVisible()}
-											onCheckedChange={(value) => column.toggleVisibility(Boolean(value))}
-											onSelect={(event) => event.preventDefault()}
-											className="relative flex h-9 cursor-pointer select-none items-center rounded-chorus-md pr-3 pl-8 outline-none data-[highlighted]:bg-chorus-hover"
-										>
-											<DropdownMenu.ItemIndicator className="absolute left-3">
-												<Check aria-hidden="true" className="size-3.5" />
-											</DropdownMenu.ItemIndicator>
-											{labelOf(column)}
-										</DropdownMenu.CheckboxItem>
-									))}
-								</DropdownMenu.Content>
-							</DropdownMenu.Portal>
-						</DropdownMenu.Root>
-					) : null}
-					{exportName ? (
-						<Button
-							variant="ghost"
-							size="sm"
-							className={TOOLBAR_BUTTON}
-							disabled={!filteredCount}
-							onClick={exportCsv}
-						>
-							<Download aria-hidden="true" />
-							CSV
+					{selectFacets.map(({ facet, column }) => (
+						<FacetSelect key={facet.columnId} column={column} facet={facet} />
+					))}
+					{toolbar}
+					{anyFilter ? (
+						<Button variant="plain" size="sm" className={TOOLBAR_BUTTON} onClick={clearFilters}>
+							<X aria-hidden="true" />
+							{startingFilters.length ? "Reset filters" : "Clear filters"}
 						</Button>
 					) : null}
+					<div className="ml-auto flex flex-wrap items-center gap-2">
+						{gridAvailable ? (
+							<Segmented
+								label="View"
+								value={view}
+								onValueChange={setView}
+								options={[
+									{ value: "table", label: "Table", icon: Rows3 },
+									{ value: "grid", label: "Grid", icon: LayoutGrid },
+								]}
+							/>
+						) : null}
+						{view === "grid" && sortOptions.length ? (
+							<PillSelect
+								label="Sort cards"
+								value={sortValue}
+								onValueChange={(value) => {
+									if (value === "none") return setSorting([]);
+									const [id, direction] = value.split(":");
+									setSorting([{ id: id ?? "", desc: direction === "desc" }]);
+								}}
+								options={[{ value: "none", label: "Default order" }, ...sortOptions]}
+							/>
+						) : null}
+						{view === "table" && showColumnsMenu ? (
+							<DropdownMenu.Root>
+								<DropdownMenu.Trigger asChild>
+									<Button variant="ghost" size="sm" className={TOOLBAR_BUTTON}>
+										<Columns3 aria-hidden="true" />
+										Columns
+									</Button>
+								</DropdownMenu.Trigger>
+								<DropdownMenu.Portal>
+									<DropdownMenu.Content
+										align="end"
+										sideOffset={6}
+										className="z-50 min-w-48 rounded-chorus-lg border border-chorus-line bg-chorus-surface p-1.5 font-chorus text-sm text-chorus-ink"
+									>
+										<DropdownMenu.Label className="px-3 py-1.5 text-xs font-bold uppercase tracking-[0.04em] text-chorus-muted">
+											Show columns
+										</DropdownMenu.Label>
+										{hideable.map((column) => (
+											<DropdownMenu.CheckboxItem
+												key={column.id}
+												checked={column.getIsVisible()}
+												onCheckedChange={(value) => column.toggleVisibility(Boolean(value))}
+												onSelect={(event) => event.preventDefault()}
+												className="relative flex h-9 cursor-pointer select-none items-center rounded-chorus-md pr-3 pl-8 outline-none data-[highlighted]:bg-chorus-hover"
+											>
+												<DropdownMenu.ItemIndicator className="absolute left-3">
+													<Check aria-hidden="true" className="size-3.5" />
+												</DropdownMenu.ItemIndicator>
+												{labelOf(column)}
+											</DropdownMenu.CheckboxItem>
+										))}
+									</DropdownMenu.Content>
+								</DropdownMenu.Portal>
+							</DropdownMenu.Root>
+						) : null}
+						{exportName ? (
+							<Button
+								variant="ghost"
+								size="sm"
+								className={TOOLBAR_BUTTON}
+								disabled={!filteredCount}
+								onClick={exportCsv}
+							>
+								<Download aria-hidden="true" />
+								CSV
+							</Button>
+						) : null}
+					</div>
 				</div>
-			</div>
+			) : null}
 
 			{pillFacets.length ? (
 				<div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -636,7 +647,7 @@ export function DataTable<TData extends RowData>({
 									<Fragment key={row.id}>
 										<tr
 											onClick={
-												expandable
+												rowClickable
 													? (event) => {
 															// Buttons, links and fields inside a row act on their own.
 															if (
@@ -644,14 +655,15 @@ export function DataTable<TData extends RowData>({
 																	"button, a, input, [role=menuitem]",
 																)
 															) {
-																row.toggleExpanded();
+																if (expandable) row.toggleExpanded();
+																else onRowClick?.(row.original);
 															}
 														}
 													: undefined
 											}
 											className={cn(
 												"border-b border-chorus-line transition-colors last:border-0 hover:bg-chorus-row-hover",
-												expandable && "cursor-pointer",
+												rowClickable && "cursor-pointer",
 												open && "bg-chorus-ground",
 												row.getIsSelected() && "bg-chorus-ground",
 												rowClassName?.(row.original),

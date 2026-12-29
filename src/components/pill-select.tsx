@@ -2,6 +2,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
+import { styleNonce } from "../lib/nonce";
 
 export interface PillSelectOption {
 	value: string;
@@ -59,7 +60,7 @@ export function PillSelect({
 					sideOffset={6}
 					className="z-50 max-h-80 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-chorus-lg border border-chorus-line bg-chorus-surface font-chorus text-sm text-chorus-ink"
 				>
-					<SelectPrimitive.Viewport className="p-1.5">
+					<SelectPrimitive.Viewport nonce={styleNonce()} className="p-1.5">
 						{options.map((option) => (
 							<SelectPrimitive.Item
 								key={option.value}

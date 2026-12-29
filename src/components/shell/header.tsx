@@ -92,6 +92,8 @@ function AccountMenu({ user, entries }: { user: ShellUser; entries: AccountMenuE
 export function ShellHeader({
 	appName,
 	version,
+	logo,
+	environment,
 	homeHref,
 	user,
 	accountMenu,
@@ -99,6 +101,8 @@ export function ShellHeader({
 }: {
 	appName: string;
 	version?: string;
+	logo?: ReactNode;
+	environment?: string;
 	homeHref: string;
 	user?: ShellUser;
 	accountMenu?: AccountMenuEntry[];
@@ -125,13 +129,18 @@ export function ShellHeader({
 					aria-label={`${appName} home`}
 					className="flex min-w-0 items-center gap-3 rounded-chorus-md text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chorus-focus"
 				>
-					<LinchpinLogo tone="on-dark" className="h-6" />
+					{logo ?? <LinchpinLogo tone="on-dark" className="h-6" />}
 					<span aria-hidden="true" className="h-6 w-px bg-white/25" />
 					<span className="truncate text-base font-bold leading-6">{appName}</span>
 				</Link>
 				{version ? (
 					<span className="hidden rounded-full border border-white/30 bg-white/5 px-2.5 py-0.5 font-mono text-xs leading-4 sm:inline">
 						v{version}
+					</span>
+				) : null}
+				{environment ? (
+					<span className="rounded-full bg-chorus-attention px-2.5 py-0.5 text-xs font-bold leading-4 text-chorus-ink">
+						{environment}
 					</span>
 				) : null}
 			</div>

@@ -17,6 +17,7 @@ import {
 	type ShellLinkProps,
 	WorkspaceButton,
 } from "../src";
+import { ComponentsPage } from "./components-page";
 import { RunsPage } from "./runs-page";
 import "./styles.css";
 
@@ -70,7 +71,7 @@ function Link({ href, onClick, ...props }: ShellLinkProps) {
 }
 
 function Playground() {
-	const [path, setPath] = useState("/runs");
+	const [path, setPath] = useState(params.get("page") ?? "/runs");
 
 	return (
 		<Navigate.Provider value={setPath}>
@@ -111,7 +112,7 @@ function Playground() {
 				}
 				footerNote="Signed in through Cloudflare Access"
 			>
-				<RunsPage />
+				{path === "/components" ? <ComponentsPage /> : <RunsPage />}
 			</AdminShell>
 		</Navigate.Provider>
 	);

@@ -29,6 +29,8 @@ function storageKeyFor(appName: string): string {
 export function AdminShell({
 	appName,
 	version,
+	logo,
+	environment,
 	homeHref = "/",
 	brand = DEFAULT_BRAND,
 	navigation,
@@ -85,6 +87,8 @@ export function AdminShell({
 					<ShellHeader
 						appName={appName}
 						version={version}
+						logo={logo}
+						environment={environment}
 						homeHref={homeHref}
 						user={user}
 						accountMenu={accountMenu}
