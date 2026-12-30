@@ -15,7 +15,7 @@
 
 @theme {
 	/* Ink and grounds */
-	--color-chorus-ink: #031e1e; /* Linchpin Black: all text on light grounds */
+	--color-chorus-ink: #06080d; /* Linchpin Black: all text on light grounds */
 	--color-chorus-black: #000000; /* True Black: the primary button */
 	--color-chorus-surface: #ffffff; /* panels, cards, fields, dialogs */
 	--color-chorus-ground: #f5f6f9; /* the page behind the panel, and the sidebar */
@@ -36,6 +36,10 @@
 	--color-chorus-danger-pressed: #5c0000;
 	--color-chorus-disabled: #afc2cc;
 	--color-chorus-disabled-ink: #84969b;
+
+	/* Notices: the bar behind a white icon, and the border around the message. */
+	--color-chorus-notice: #03586e; /* Linchpin Blue Dark: information and success */
+	--color-chorus-flare: #c900ae; /* Flare Magenta: a failure, 5.13:1 under white */
 
 	/* Status dots. Each is ringed in ink: up and attention are too light to hold an
 	 * edge on white alone. */

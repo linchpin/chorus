@@ -55,12 +55,20 @@ export interface FooterLink {
 }
 
 export interface AdminShellProps {
-	/** The property's name, beside the Linchpin logo: "QA", "API Admin". */
+	/** The property's name, beside the logo: "QA", "API Admin". */
 	appName: string;
 	/** Shown in the header's version pill and in the footer. */
 	version?: string;
 	/** The property's header color, from `defineBrand()`. Defaults to my.linchpin.com's. */
 	brand?: Brand;
+	/**
+	 * The property's own logo, after Linchpin's and before the name. Linchpin's always leads.
+	 * Draw it for a dark ground, about 24px tall and hidden from assistive tech: the link
+	 * around it already names the app.
+	 */
+	logo?: ReactNode;
+	/** Which copy this is, such as "Staging". Leave it out in production. */
+	environment?: string;
 	/** Where the logo goes. Defaults to "/". */
 	homeHref?: string;
 	navigation: NavGroup[];

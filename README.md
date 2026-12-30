@@ -6,7 +6,7 @@ Every non-WordPress admin Linchpin builds (the api admin, status.linchpin.com's 
 
 It is built on [shadcn/ui](https://ui.shadcn.com) conventions, Radix primitives, Tailwind CSS v4 and TanStack Table v9.
 
-> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader`, the data table with its grid view and stat tiles, `Button`, `Checkbox`, `PillSelect` and `Status`.
+> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader` and `Section`, the data table with its grid view and stat tiles, `Dialog`, form fields, `Notice`, `Button`, `PillSelect`, `Segmented`, `Status` and `Tag`.
 
 ## Install
 
@@ -114,6 +114,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 | `appName`                   | The property's name beside the logo. Also names the sidebar's remembered state.                                                                                     |
 | `version`                   | Shown in the header's pill and in the footer.                                                                                                                       |
 | `brand`                     | The header color, from `defineBrand()`. Defaults to my.linchpin.com's.                                                                                              |
+| `logo`                      | The property's own logo, after Linchpin's, which always leads. Draw it for a dark ground, about 24px tall.                                                          |
+| `environment`               | Which copy this is, such as "Staging", as a yellow pill in the header. Leave it out in production.                                                                  |
 | `homeHref`                  | Where the logo goes. Defaults to `/`.                                                                                                                               |
 | `navigation`                | Groups of `{ label, href, icon?, current?, end? }`. A group's `label` shows in uppercase above it.                                                                  |
 | `currentPath`               | Marks the menu item for the page being shown: an item matches its own path and the paths under it. `end` makes it match exactly, and `current` overrides the match. |
@@ -152,6 +154,23 @@ The top of every page: the page's one `<h1>`, a sentence on what the page is for
 	description="Every run in Demo Workspace from the last 7 days, newest first."
 	actions={<Button>Run tests</Button>}
 />;
+```
+
+Give a detail page `back={{ label: "Runs", href: "/runs" }}` for a link to its list, above the title.
+
+### Section, Sections and Facts
+
+The panel is already the surface, so the parts of a page sit flat on it, never in boxes of their own. `Section` is an `<h2>`, a sentence and its own actions. `Sections` stacks them with a rule between. `Facts` lists read-only labels and values.
+
+```tsx
+<Sections>
+	<Section title="Details">
+		<Facts items={[{ label: "Created", value: "May 4" }]} />
+	</Section>
+	<Section title="Domains" actions={<Button variant="ghost">Add domain</Button>}>
+		…
+	</Section>
+</Sections>;
 ```
 
 ### LinchpinLogo
@@ -202,6 +221,10 @@ const columns = column.columns([
 - **Facets** filter one column to the values the reader picks, with counts. Pills suit a handful of values: a click shows that value alone, and shift-click combines. `variant: "select"` suits many. `options` fixes their order and wording, and `presets` offer several values at once. `initialFilters` sets where the facets start, and the Reset button returns there.
 - **Grid view.** Give `renderCard` and the toolbar offers Table and Grid. The grid keeps the search, facets and paging, and sorts from its own menu. `view`, `defaultView` and `onViewChange` control which shows, and `cardMinWidth` (default `18rem`) sets the narrowest card.
 - **Also:** a Columns menu (`initialColumnVisibility` hides columns at first), a CSV of the filtered and sorted rows (`exportName`), paging with the range in words ("26 to 50 of 212"), drill-downs (`renderExpanded`, `autoExpand`), bulk actions (`selectable`, `renderBulkActions`, only ever given rows that are showing), and the page's own controls in `toolbar`.
+
+- **Rows that open something:** `onRowClick`. Links and buttons in the row still act on their own, and the row needs one of them for the keyboard.
+- **Short tables inside a page:** `hideColumnsMenu` drops the Columns menu, and a table with no controls has no toolbar.
+- **Lists the server pages:** `paged={false}` shows every row it's given, so a "Load older" button is the only paging.
 
 ### StatTile and StatTiles
 
@@ -307,3 +330,45 @@ npm trust github @linchpinagency/chorus --repo linchpin/chorus --file release-pl
 ## License
 
 GPL-2.0-or-later. © Linchpin.
+
+### Dialog
+
+A modal on Radix's dialog. Focus starts on the first field, or on the dialog itself when it has none, and returns where it came from. End it with `DialogActions`.
+
+```tsx
+<Dialog
+	open={open}
+	onClose={close}
+	title="Remove this domain?"
+	description="People there can no longer sign in."
+>
+	<DialogActions>
+		<Button variant="ghost" onClick={close}>
+			Cancel
+		</Button>
+		<Button variant="danger" onClick={remove}>
+			Remove domain
+		</Button>
+	</DialogActions>
+</Dialog>;
+```
+
+### Form fields
+
+`TextField`, `TextAreaField` and `SelectField` take a `label`, a `hint` and an `error`, and otherwise the native element's props. `CheckboxField`, `SwitchField` and `RadioField` take `checked` or `value` with `onCheckedChange` or `onValueChange`. Use a switch for a setting that is on or off, and a checkbox to agree to something or to pick from a list.
+
+### Notice, Tag and Segmented
+
+- `Notice` is one message about the page or what the reader just did: `info`, `success`, `attention` or `failure`. A failure interrupts a screen reader.
+- `Tag` says what something is (a type, a role). How it is doing is a `Status`.
+- `Segmented` switches between two to five views, all in sight.
+
+## Strict Content Security Policies
+
+Menus, selects and dialogs add a small `<style>` while they are open. If the app's policy has no `'unsafe-inline'` for styles, serve the page with a nonce and hand it to Chorus before rendering:
+
+```ts
+import { setStyleNonce } from "@linchpinagency/chorus";
+
+setStyleNonce(document.querySelector<HTMLMetaElement>("meta[property=csp-nonce]")?.nonce ?? "");
+```

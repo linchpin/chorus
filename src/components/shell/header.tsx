@@ -92,6 +92,8 @@ function AccountMenu({ user, entries }: { user: ShellUser; entries: AccountMenuE
 export function ShellHeader({
 	appName,
 	version,
+	logo,
+	environment,
 	homeHref,
 	user,
 	accountMenu,
@@ -99,6 +101,8 @@ export function ShellHeader({
 }: {
 	appName: string;
 	version?: string;
+	logo?: ReactNode;
+	environment?: string;
 	homeHref: string;
 	user?: ShellUser;
 	accountMenu?: AccountMenuEntry[];
@@ -111,7 +115,7 @@ export function ShellHeader({
 			data-slot="shell-header"
 			className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between gap-4 bg-linear-to-r from-chorus-brand-deep to-chorus-brand-deep-end px-4 text-white sm:px-6"
 		>
-			<div className="flex min-w-0 items-center gap-3">
+			<div className="flex min-w-0 items-center gap-2 sm:gap-3">
 				<button
 					type="button"
 					onClick={onOpenSheet}
@@ -123,15 +127,25 @@ export function ShellHeader({
 				<Link
 					href={homeHref}
 					aria-label={`${appName} home`}
-					className="flex min-w-0 items-center gap-3 rounded-chorus-md text-white no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chorus-focus"
+					className="flex min-w-0 items-center gap-2 rounded-chorus-md text-white no-underline sm:gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chorus-focus"
 				>
-					<LinchpinLogo tone="on-dark" className="h-6" />
-					<span aria-hidden="true" className="h-6 w-px bg-white/25" />
-					<span className="truncate text-base font-bold leading-6">{appName}</span>
+					{/* Linchpin always leads. Beside an app's own logo, a phone has room only for its mark. */}
+					<LinchpinLogo tone="on-dark" className={cn("h-6", logo && "hidden sm:block")} />
+					{logo ? <LinchpinLogo variant="mark" tone="on-dark" className="h-6 sm:hidden" /> : null}
+					<span aria-hidden="true" className="h-6 w-px shrink-0 bg-white/25" />
+					<span className="flex min-w-0 items-center gap-2">
+						{logo}
+						<span className="truncate text-base font-bold leading-6">{appName}</span>
+					</span>
 				</Link>
 				{version ? (
 					<span className="hidden rounded-full border border-white/30 bg-white/5 px-2.5 py-0.5 font-mono text-xs leading-4 sm:inline">
 						v{version}
+					</span>
+				) : null}
+				{environment ? (
+					<span className="rounded-full bg-chorus-attention px-2.5 py-0.5 text-xs font-bold leading-4 text-chorus-ink">
+						{environment}
 					</span>
 				) : null}
 			</div>
