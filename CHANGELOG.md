@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/linchpin/chorus/compare/v1.4.0...v1.5.0) (2026-12-30)
+
+
+### Features ✨
+
+* **NO-TASK:** Add toasts and move the collapse button to the sidebar foot ([8b0896c](https://github.com/linchpin/chorus/commit/8b0896c8e885168fa6bb7b53e7386b9d46ce2b9d))
+* **NO-TASK:** Add toasts and move the collapse button to the sidebar foot ([ae77075](https://github.com/linchpin/chorus/commit/ae7707549d1c33fd6336031330972c69368624f7))
+
 ## [1.4.0](https://github.com/linchpin/chorus/compare/v1.3.0...v1.4.0) (2026-12-30)
 
 
