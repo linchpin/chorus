@@ -6,7 +6,7 @@ Every non-WordPress admin Linchpin builds (the api admin, status.linchpin.com's 
 
 It is built on [shadcn/ui](https://ui.shadcn.com) conventions, Radix primitives, Tailwind CSS v4 and TanStack Table v9.
 
-> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader` and `Section`, the data table with its grid view and stat tiles, `Dialog`, form fields, `Notice`, `Button`, `PillSelect`, `Segmented`, `Status` and `Tag`.
+> **Status:** early. Chorus carries the theme, the brand contract, the shell, `PageHeader` and `Section`, the data table with its grid view and stat tiles, `Dialog`, form fields, `Notice`, `toast`, `Button`, `PillSelect`, `Segmented`, `Status` and `Tag`.
 
 ## Install
 
@@ -109,25 +109,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 ```
 
-| Prop                        | What it does                                                                                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `appName`                   | The property's name beside the logo. Also names the sidebar's remembered state.                                                                                     |
-| `version`                   | Shown in the header's pill and in the footer.                                                                                                                       |
-| `brand`                     | The header color, from `defineBrand()`. Defaults to my.linchpin.com's.                                                                                              |
-| `logo`                      | The property's own logo, after Linchpin's, which always leads. Draw it for a dark ground, about 24px tall.                                                          |
-| `environment`               | Which copy this is, such as "Staging", as a yellow pill in the header. Leave it out in production.                                                                  |
-| `homeHref`                  | Where the logo goes. Defaults to `/`.                                                                                                                               |
-| `navigation`                | Groups of `{ label, href, icon?, current?, end? }`. A group's `label` shows in uppercase above it.                                                                  |
-| `currentPath`               | Marks the menu item for the page being shown: an item matches its own path and the paths under it. `end` makes it match exactly, and `current` overrides the match. |
-| `sidebarHeader`             | The sidebar's top row, beside the collapse button. Usually a `WorkspaceButton`.                                                                                     |
-| `user`, `accountMenu`       | The account pill (name, initials or `avatarUrl`) and its menu: links (`href`), actions (`onSelect`) and `{ type: "separator" }`.                                    |
-| `footerLinks`, `footerNote` | The footer's links (default: Linchpin and Platform status) and a closing note.                                                                                      |
-| `linkComponent`             | The app's link. Defaults to a plain `<a>`.                                                                                                                          |
-| `collapsedStorageKey`       | Where the folded state is remembered. Defaults to one key per `appName`.                                                                                            |
+| Prop                        | What it does                                                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `appName`                   | The property's name beside the logo. Also names the sidebar's remembered state.                                                                                                                             |
+| `version`                   | Shown in the header's pill and in the footer.                                                                                                                                                               |
+| `brand`                     | The header color, from `defineBrand()`. Defaults to my.linchpin.com's.                                                                                                                                      |
+| `logo`                      | The property's own logo, after Linchpin's, which always leads. Draw it for a dark ground, about 24px tall.                                                                                                  |
+| `environment`               | Which copy this is, such as "Staging", as a yellow pill in the header. Leave it out in production.                                                                                                          |
+| `homeHref`                  | Where the logo goes. Defaults to `/`.                                                                                                                                                                       |
+| `navigation`                | Groups of `{ label, href, icon?, current?, end? }`. A group's `label` shows in uppercase above it.                                                                                                          |
+| `currentPath`               | Marks the menu item for the page being shown: an item matches its own path and the paths under it. `end` makes it match exactly, and `current` overrides the match.                                         |
+| `sidebarHeader`             | The sidebar's top row. Usually a `WorkspaceButton`.                                                                                                                                                         |
+| `collapsePosition`          | `top` puts the collapse button beside `sidebarHeader`, as an icon. `bottom` puts it at the sidebar's foot, as a row labelled "Collapse". Defaults to `top` with a `sidebarHeader` and `bottom` without one. |
+| `user`, `accountMenu`       | The account pill (name, initials or `avatarUrl`) and its menu: links (`href`), actions (`onSelect`) and `{ type: "separator" }`.                                                                            |
+| `footerLinks`, `footerNote` | The footer's links (default: Linchpin and Platform status) and a closing note.                                                                                                                              |
+| `linkComponent`             | The app's link. Defaults to a plain `<a>`.                                                                                                                                                                  |
+| `collapsedStorageKey`       | Where the folded state is remembered. Defaults to one key per `appName`.                                                                                                                                    |
 
 How it behaves:
 
-- **Folding.** The collapse button sits in the sidebar's own top row, never in the header. Folded, the rail keeps icons and the selected row, and a tooltip names each link. The choice is remembered per app, and Cmd+B or Ctrl+B toggles it, except while someone is typing.
+- **Folding.** The collapse button sits in the sidebar, never in the header: beside the `sidebarHeader`, or at the foot with a label when there is none. Folded, the rail keeps icons and the selected row, and a tooltip names each link. The choice is remembered per app, and Cmd+B or Ctrl+B toggles it, except while someone is typing.
 - **Phones.** Below 1024px the sidebar leaves the page and opens as a sheet from the header's menu button. Following a link closes it.
 - **The selected row** takes the brand's deep color, as on my.linchpin.com. Rows are rounded rectangles, the one place in Chorus that is not a pill.
 - **Accessibility.** There's a skip link to the page, a `main` landmark, and a labelled `nav` whose groups are lists named by their headings. The current link carries `aria-current="page"`. Folded links keep their names for screen readers.
@@ -357,9 +358,15 @@ A modal on Radix's dialog. Focus starts on the first field, or on the dialog its
 
 `TextField`, `TextAreaField` and `SelectField` take a `label`, a `hint` and an `error`, and otherwise the native element's props. `CheckboxField`, `SwitchField` and `RadioField` take `checked` or `value` with `onCheckedChange` or `onValueChange`. Use a switch for a setting that is on or off, and a checkbox to agree to something or to pick from a list.
 
+### Toast
+
+`toast("Access updated.")` says that what the reader just did worked, then leaves. `AdminShell` shows it at the bottom right, so call it from anywhere; it outlives a change of page. It waits while the pointer or focus is on it, and F8 moves focus to it. `tone` is `success` (default) or `info`.
+
+There is no failure tone. A failure, a warning, or anything the reader may need to read twice is a `Notice`, which stays until it's dismissed or fixed.
+
 ### Notice, Tag and Segmented
 
-- `Notice` is one message about the page or what the reader just did: `info`, `success`, `attention` or `failure`. A failure interrupts a screen reader.
+- `Notice` is one message that stays, about the page or something that went wrong: `info`, `success`, `attention` or `failure`. A failure interrupts a screen reader.
 - `Tag` says what something is (a type, a role). How it is doing is a `Status`.
 - `Segmented` switches between two to five views, all in sight.
 

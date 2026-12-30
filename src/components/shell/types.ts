@@ -74,8 +74,13 @@ export interface AdminShellProps {
 	navigation: NavGroup[];
 	/** The path of the page being shown, to mark its menu item. */
 	currentPath?: string;
-	/** The top of the sidebar, beside the collapse button: usually a `WorkspaceButton`. */
+	/** The top of the sidebar: usually a `WorkspaceButton`. */
 	sidebarHeader?: ReactNode;
+	/**
+	 * Where the collapse button sits: an icon beside `sidebarHeader`, or a labelled row at the
+	 * sidebar's foot. Defaults to the top with a `sidebarHeader` and the bottom without one.
+	 */
+	collapsePosition?: "top" | "bottom";
 	user?: ShellUser;
 	accountMenu?: AccountMenuEntry[];
 	/** Links in the footer, after the version. Defaults to Linchpin and Platform status. */

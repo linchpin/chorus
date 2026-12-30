@@ -148,6 +148,36 @@ describe("AdminShell sidebar", () => {
 		expect(shell?.getAttribute("data-sidebar")).toBe("expanded");
 	});
 
+	it("puts the collapse button beside the sidebar's header", () => {
+		renderShell();
+		const toggle = within(sidebar()).getByRole("button", { name: "Collapse sidebar" });
+		const nav = within(sidebar()).getByRole("navigation", { name: "Main" });
+		expect(toggle.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(toggle.textContent).toBe("");
+	});
+
+	it("moves the collapse button to the foot, with a label, when there is no header", async () => {
+		const user = userEvent.setup();
+		renderShell({ sidebarHeader: undefined });
+		const toggle = within(sidebar()).getByRole("button", { name: "Collapse sidebar" });
+		const nav = within(sidebar()).getByRole("navigation", { name: "Main" });
+		expect(toggle.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+		expect(toggle.textContent).toBe("Collapse");
+
+		await user.click(toggle);
+		// The same button, or focus would be lost.
+		const folded = within(sidebar()).getByRole("button", { name: "Expand sidebar" });
+		expect(folded.textContent).toBe("");
+		expect(document.activeElement).toBe(folded);
+	});
+
+	it("lets the app choose where the collapse button sits", () => {
+		renderShell({ collapsePosition: "bottom" });
+		expect(within(sidebar()).getByRole("button", { name: "Collapse sidebar" }).textContent).toBe(
+			"Collapse",
+		);
+	});
+
 	it("remembers being folded, per app", async () => {
 		const user = userEvent.setup();
 		const first = renderShell();

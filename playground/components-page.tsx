@@ -17,6 +17,7 @@ import {
 	Tag,
 	TextAreaField,
 	TextField,
+	toast,
 } from "../src";
 
 export function ComponentsPage() {
@@ -42,6 +43,21 @@ export function ComponentsPage() {
 					</Notice>
 					<Notice tone="attention">The sync is off here.</Notice>
 					<Notice tone="failure">That didn't save. Try again.</Notice>
+				</Section>
+				<Section title="Toasts" description="That worked. Said once, then gone.">
+					<div className="flex gap-2">
+						<Button variant="ghost" onClick={() => toast("Access updated.")}>
+							Short
+						</Button>
+						<Button
+							variant="ghost"
+							onClick={() =>
+								toast("Signed out everywhere. Apps that support back-channel logout were told too.")
+							}
+						>
+							Long
+						</Button>
+					</div>
 				</Section>
 				<Section title="Fields">
 					<div className="flex max-w-md flex-col gap-4">
