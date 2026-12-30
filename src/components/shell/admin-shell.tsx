@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useCallback, useId, useMemo, useState } from "react";
 import { brandStyle, DEFAULT_BRAND } from "../../brand";
 import { cn } from "../../lib/cn";
+import { Toaster } from "../toast";
 import { DefaultLink, ShellContext, type ShellContextValue, useCollapsedState } from "./context";
 import { ShellHeader, ShellPanel } from "./header";
 import { SidebarContent } from "./sidebar";
@@ -36,6 +37,7 @@ export function AdminShell({
 	navigation,
 	currentPath,
 	sidebarHeader,
+	collapsePosition,
 	user,
 	accountMenu,
 	footerLinks = DEFAULT_FOOTER_LINKS,
@@ -108,6 +110,7 @@ export function AdminShell({
 								navigation={navigation}
 								currentPath={currentPath}
 								header={sidebarHeader}
+								collapsePosition={collapsePosition}
 								controlsId={sidebarId}
 							/>
 						</aside>
@@ -163,6 +166,7 @@ export function AdminShell({
 							</Dialog.Content>
 						</Dialog.Portal>
 					</Dialog.Root>
+					<Toaster />
 				</div>
 			</Tooltip.Provider>
 		</ShellContext.Provider>

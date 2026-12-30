@@ -66,5 +66,6 @@ export type {
 export { StatTile, type StatTileProps, StatTiles } from "./components/stat-tile";
 export { Status, type StatusProps, type StatusTone } from "./components/status";
 export { Tag } from "./components/tag";
+export { type ToastTone, toast } from "./components/toast";
 export { cn } from "./lib/cn";
 export { setStyleNonce } from "./lib/nonce";

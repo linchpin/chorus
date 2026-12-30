@@ -41,7 +41,8 @@ const NAVIGATION: NavGroup[] = [
 	{ label: "Workspace", items: [{ label: "Settings", href: "/settings", icon: Settings }] },
 ];
 
-// Query flags put the playground in a state to look at: ?collapsed=1 folds the sidebar.
+// Query flags put the playground in a state to look at: ?collapsed=1 folds the sidebar,
+// ?no-workspace=1 leaves out the workspace button.
 const params = new URLSearchParams(window.location.search);
 if (params.has("collapsed")) {
 	window.localStorage.setItem(
@@ -90,25 +91,27 @@ function Playground() {
 					{ label: "Sign out", icon: LogOut, onSelect: () => {} },
 				]}
 				sidebarHeader={
-					<DropdownMenu.Root>
-						<DropdownMenu.Trigger asChild>
-							<WorkspaceButton name="Demo Workspace" detail="Acme Inc." />
-						</DropdownMenu.Trigger>
-						<DropdownMenu.Portal>
-							<DropdownMenu.Content
-								align="start"
-								sideOffset={6}
-								className="z-50 min-w-56 rounded-chorus-lg border border-chorus-line bg-chorus-surface p-2 font-chorus text-sm"
-							>
-								<DropdownMenu.Item className="flex h-10 items-center rounded-chorus-md px-3 outline-none data-[highlighted]:bg-chorus-hover">
-									Demo Workspace
-								</DropdownMenu.Item>
-								<DropdownMenu.Item className="flex h-10 items-center rounded-chorus-md px-3 outline-none data-[highlighted]:bg-chorus-hover">
-									Acme Co
-								</DropdownMenu.Item>
-							</DropdownMenu.Content>
-						</DropdownMenu.Portal>
-					</DropdownMenu.Root>
+					params.has("no-workspace") ? undefined : (
+						<DropdownMenu.Root>
+							<DropdownMenu.Trigger asChild>
+								<WorkspaceButton name="Demo Workspace" detail="Acme Inc." />
+							</DropdownMenu.Trigger>
+							<DropdownMenu.Portal>
+								<DropdownMenu.Content
+									align="start"
+									sideOffset={6}
+									className="z-50 min-w-56 rounded-chorus-lg border border-chorus-line bg-chorus-surface p-2 font-chorus text-sm"
+								>
+									<DropdownMenu.Item className="flex h-10 items-center rounded-chorus-md px-3 outline-none data-[highlighted]:bg-chorus-hover">
+										Demo Workspace
+									</DropdownMenu.Item>
+									<DropdownMenu.Item className="flex h-10 items-center rounded-chorus-md px-3 outline-none data-[highlighted]:bg-chorus-hover">
+										Acme Co
+									</DropdownMenu.Item>
+								</DropdownMenu.Content>
+							</DropdownMenu.Portal>
+						</DropdownMenu.Root>
+					)
 				}
 				footerNote="Signed in through Cloudflare Access"
 			>

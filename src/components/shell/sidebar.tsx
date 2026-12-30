@@ -1,6 +1,6 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { PanelLeft } from "lucide-react";
-import { type ComponentProps, type ReactNode, useContext, useId } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useContext, useId } from "react";
 import { cn } from "../../lib/cn";
 import { isCurrent, ShellContext } from "./context";
 import type { NavGroup, NavItem } from "./types";
@@ -10,6 +10,37 @@ import type { NavGroup, NavItem } from "./types";
  * pill-shaped row reads as a button. The selected row takes the property's deep color.
  */
 const ROW = "flex h-10 items-center gap-3 rounded-chorus-md px-3 text-sm transition-colors";
+
+/**
+ * Names an icon on the folded rail, to its right. Something that stays put as the rail folds
+ * keeps its tooltip and turns it off with `off`: unwrapping it would remount it and drop focus.
+ */
+function RailTooltip({
+	label,
+	off = false,
+	children,
+}: {
+	label: string;
+	off?: boolean;
+	children: ReactElement;
+}) {
+	return (
+		<Tooltip.Root>
+			<Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+			{off ? null : (
+				<Tooltip.Portal>
+					<Tooltip.Content
+						side="right"
+						sideOffset={8}
+						className="z-50 rounded-chorus-md bg-chorus-ink px-2 py-1 font-chorus text-xs font-bold text-white"
+					>
+						{label}
+					</Tooltip.Content>
+				</Tooltip.Portal>
+			)}
+		</Tooltip.Root>
+	);
+}
 
 function NavLink({ item, currentPath }: { item: NavItem; currentPath?: string }) {
 	const { collapsed, inSheet, closeSheet, Link } = useContext(ShellContext);
@@ -39,20 +70,7 @@ function NavLink({ item, currentPath }: { item: NavItem; currentPath?: string })
 
 	if (!folded) return link;
 
-	return (
-		<Tooltip.Root>
-			<Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
-			<Tooltip.Portal>
-				<Tooltip.Content
-					side="right"
-					sideOffset={8}
-					className="z-50 rounded-chorus-md bg-chorus-ink px-2 py-1 font-chorus text-xs font-bold text-white"
-				>
-					{item.label}
-				</Tooltip.Content>
-			</Tooltip.Portal>
-		</Tooltip.Root>
-	);
+	return <RailTooltip label={item.label}>{link}</RailTooltip>;
 }
 
 function Group({ group, currentPath }: { group: NavGroup; currentPath?: string }) {
@@ -87,45 +105,93 @@ function Group({ group, currentPath }: { group: NavGroup; currentPath?: string }
 	);
 }
 
+/**
+ * Folds the sidebar to its rail and back. At the top it is an icon beside the sidebar's
+ * header. At the foot it is a row like the menu's, with a word to fill the width.
+ */
+function CollapseButton({ labelled, controlsId }: { labelled: boolean; controlsId?: string }) {
+	const { collapsed, toggleCollapsed } = useContext(ShellContext);
+	const name = collapsed ? "Expand sidebar" : "Collapse sidebar";
+
+	const button = (
+		<button
+			type="button"
+			onClick={toggleCollapsed}
+			aria-expanded={!collapsed}
+			aria-controls={controlsId}
+			aria-label={name}
+			title={labelled ? undefined : name}
+			className={cn(
+				"shrink-0 text-chorus-muted hover:bg-chorus-hover hover:text-chorus-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chorus-focus",
+				labelled
+					? cn(ROW, "w-full", collapsed && "justify-center px-0")
+					: "flex size-9 items-center justify-center rounded-chorus-md transition-colors",
+			)}
+		>
+			<PanelLeft
+				className={cn("shrink-0", labelled ? "size-4" : "size-[18px]")}
+				aria-hidden="true"
+			/>
+			{labelled && !collapsed ? <span>Collapse</span> : null}
+		</button>
+	);
+
+	if (!labelled) return button;
+	return (
+		<RailTooltip label={name} off={!collapsed}>
+			{button}
+		</RailTooltip>
+	);
+}
+
+function Rule() {
+	return <div aria-hidden="true" className="h-px shrink-0 bg-chorus-line" />;
+}
+
 export function SidebarContent({
 	navigation,
 	currentPath,
 	header,
+	collapsePosition = header ? "top" : "bottom",
 	controlsId,
 }: {
 	navigation: NavGroup[];
 	currentPath?: string;
 	header?: ReactNode;
+	collapsePosition?: "top" | "bottom";
 	/** The id of the element the collapse button folds, for `aria-controls`. */
 	controlsId?: string;
 }) {
-	const { collapsed, toggleCollapsed, inSheet } = useContext(ShellContext);
+	const { collapsed, inSheet } = useContext(ShellContext);
 	const folded = collapsed && !inSheet;
+	// The phone sheet never folds, so it has no button.
+	const topButton = !inSheet && collapsePosition === "top";
+	const bottomButton = !inSheet && collapsePosition === "bottom";
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-4">
-			<div className={cn("flex items-center gap-2", folded && "flex-col gap-3")}>
-				<div className={cn("min-w-0 flex-1", folded && "flex w-full justify-center")}>{header}</div>
-				{inSheet ? null : (
-					<button
-						type="button"
-						onClick={toggleCollapsed}
-						aria-expanded={!collapsed}
-						aria-controls={controlsId}
-						aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-						title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-						className="flex size-9 shrink-0 items-center justify-center rounded-chorus-md text-chorus-muted transition-colors hover:bg-chorus-hover hover:text-chorus-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chorus-focus"
-					>
-						<PanelLeft className="size-[18px]" aria-hidden="true" />
-					</button>
-				)}
-			</div>
-			<div aria-hidden="true" className="h-px shrink-0 bg-chorus-line" />
+			{header || topButton ? (
+				<>
+					<div className={cn("flex items-center gap-2", folded && "flex-col gap-3")}>
+						<div className={cn("min-w-0 flex-1", folded && "flex w-full justify-center")}>
+							{header}
+						</div>
+						{topButton ? <CollapseButton labelled={false} controlsId={controlsId} /> : null}
+					</div>
+					<Rule />
+				</>
+			) : null}
 			<nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
 				{navigation.map((group, index) => (
 					<Group key={group.label ?? index} group={group} currentPath={currentPath} />
 				))}
 			</nav>
+			{bottomButton ? (
+				<>
+					<Rule />
+					<CollapseButton labelled controlsId={controlsId} />
+				</>
+			) : null}
 		</div>
 	);
 }
