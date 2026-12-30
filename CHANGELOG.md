@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.0](https://github.com/linchpin/chorus/compare/v1.3.0...v1.4.0) (2026-12-30)
+
+
+### Features ✨
+
+* **LINCHPIN-6751:** Add dialogs, form fields, notices and page sections ([3759a35](https://github.com/linchpin/chorus/commit/3759a35ee7c3be0a6053b066090745420b4a27cb))
+* **LINCHPIN-6751:** Add dialogs, form fields, notices and page sections ([66b383e](https://github.com/linchpin/chorus/commit/66b383e0b2a8b148661ed43a38f1abe9bb49a200))
+* **LINCHPIN-6751:** Lead every header with the Linchpin logo and support server paging ([34ccabb](https://github.com/linchpin/chorus/commit/34ccabb1d6cb79aeae149f1876815f7dc35b8cbb))
+
 ## [1.3.0](https://github.com/linchpin/chorus/compare/v1.2.1...v1.3.0) (2026-12-19)
 
 
